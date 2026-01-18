@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>🎉 مفاجأة عيد ميلاد 🎉</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --main:#ff6f91;
+  --bg:#fff0f5;
+  --gift:#ff4d6d;
+}
+body{
+  margin:0;
+  font-family:Arial, Tahoma;
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.card{
+  background:#fff;
+  width:95%;
+  max-width:420px;
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 20px 40px rgba(0,0,0,.2);
+  text-align:center;
+}
+.step{display:none}
+.step.active{display:block}
+button{
+  background:var(--main);
+  color:#fff;
+  border:none;
+  padding:10px 18px;
+  border-radius:25px;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:15px;
+}
+input{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  margin-top:8px;
+}
+.big{font-size:70px}
+.gift{font-size:80px; cursor:pointer}
+.cake{font-size:80px}
+.candles span{font-size:28px}
+</style>
+</head>
+
+<body>
+<div class="card">
+
+<!-- ===== إعدادات ===== -->
+<div class="step active" id="setup">
+  <h2>🎈 إعداد المفاجأة</h2>
+  <input id="name" placeholder="اسم الصديق">
+  <input id="message" placeholder="رسالة عيد الميلاد">
+  <input id="image" placeholder="رابط صورة الهدية">
+  <input id="audio" placeholder="رابط التسجيل الصوتي MP3">
+  <input id="mainColor" placeholder="لون الموقع (مثال: #ff6f91)">
+  <input id="giftColor" placeholder="لون الهدية (مثال: #ff4d6d)">
+  <button onclick="saveSetup()">ابدأ المفاجأة 🎉</button>
+</div>
+
+<!-- ===== سؤال الاسم ===== -->
+<div class="step" id="q1">
+  <h2 id="qText"></h2>
+  <button onclick="yes()">نعم</button>
+  <button onclick="alert('هذه المفاجأة ليست لك 😄')">لا</button>
+</div>
+
+<!-- ===== انفجار ===== -->
+<div class="step" id="boom">
+  <div class="big">🎈🎉🎈</div>
+  <h2>عيد ميلاد سعيد 🎂</h2>
+</div>
+
+<!-- ===== الكيك ===== -->
+<div class="step" id="cake">
+  <div class="cake">🎂</div>
+  <p>تمنى أمنية ✨</p>
+  <button onclick="countdown()">لقد تمنيت</button>
+  <p id="count"></p>
+</div>
+
+<!-- ===== الهدية ===== -->
+<div class="step" id="gift">
+  <h2>🎁 افتح الهدية</h2>
+  <div class="gift" onclick="openGift()">🎁</div>
+  <img id="giftImg" style="display:none;width:100%;border-radius:15px">
+  <button onclick="next('msg')" style="display:none" id="toMsg">التالي</button>
+</div>
+
+<!-- ===== الرسالة ===== -->
+<div class="step" id="msg">
+  <h2 id="msgText"></h2>
+  <button onclick="next('audioStep')">التالي</button>
+</div>
+
+<!-- ===== الصوت ===== -->
+<div class="step" id="audioStep">
+  <h2>🎧 استمع للتسجيل</h2>
+  <audio id="player" controls></audio>
+  <br>
+  <button onclick="alert('سعدتني 💖')">أحببته</button>
+  <button onclick="alert('المهم النية 😄')">لم أحبه</button>
+</div>
+
+</div>
+
+<!-- ===== أصوات ===== -->
+<audio id="boomSound" src="https://www.soundjay.com/human/applause-8.mp3"></audio>
+<audio id="blowSound" src="https://www.soundjay.com/human/blow-01.mp3"></audio>
+
+<script>
+function saveSetup(){
+  localStorage.name = name.value;
+  localStorage.msg = message.value;
+  localStorage.img = image.value;
+  localStorage.audio = audio.value;
+  if(mainColor.value) document.documentElement.style.setProperty('--main',mainColor.value);
+  if(giftColor.value) document.documentElement.style.setProperty('--gift',giftColor.value);
+  qText.innerText = "هل أنت " + localStorage.name + "؟";
+  show('q1');
+}
+function yes(){
+  show('boom');
+  boomSound.play();
+  setTimeout(()=>show('cake'),2500);
+}
+function countdown(){
+  let c=3;
+  count.innerText=c;
+  let i=setInterval(()=>{
+    c--;
+    if(c>0) count.innerText=c;
+    else{
+      clearInterval(i);
+      blowSound.play();
+      show('gift');
+    }
+  },1000);
+}
+function openGift(){
+  giftImg.src = localStorage.img;
+  giftImg.style.display='block';
+  toMsg.style.display='inline-block';
+}
+msgText.innerText = localStorage.msg;
+player.src = localStorage.audio;
+
+function show(id){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function next(id){show(id)}
+</script>
+</body>
+</html>
